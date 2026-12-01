@@ -8,6 +8,7 @@ from app.services.data import SAMPLE_DIR, InputError, load_context, parse_detect
 from app.services.export import to_csv, to_geojson
 
 MAX_UPLOAD_BYTES = 2 * 1024 * 1024
+MAX_TABLE_ROWS = 100
 SECURITY_HEADERS = {
     "Content-Security-Policy": (
         "default-src 'self'; script-src 'self' https://unpkg.com; "
@@ -33,6 +34,7 @@ def create_app() -> Flask:
         result = run_pipeline(records, context)
         return jsonify(
             **result,
+            detections=records[:MAX_TABLE_ROWS],
             roads=context["roads"],
             facilities=context["facilities"],
             exports={"csv": to_csv(records), "geojson": to_geojson(records)},

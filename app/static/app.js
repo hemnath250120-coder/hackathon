@@ -19,7 +19,13 @@ function renderTables(data) {
     const facility = z.facility_m === null ? z.facility : `${z.facility} (${z.facility_m} m)`;
     const row = document.createElement("tr");
     [z.rank, z.severity, z.score, `${z.lat.toFixed(5)}, ${z.lon.toFixed(5)}`,
-      a.team, a.decision, z.reason, facility]
+      a.team, a.decision, a.supplies.join(", "), z.reason, facility]
+      .forEach((value) => row.append(element("td", value)));
+    return row;
+  }));
+  byId("records").replaceChildren(...data.detections.map((d) => {
+    const row = document.createElement("tr");
+    [d.class, d.time_s, `${d.x1}, ${d.y1}, ${d.x2}, ${d.y2}`, d.lat, d.lon, d.conf]
       .forEach((value) => row.append(element("td", value)));
     return row;
   }));

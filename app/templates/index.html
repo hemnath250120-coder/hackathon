@@ -43,9 +43,23 @@
           <thead><tr>
             <th scope="col">Rank</th><th scope="col">Severity</th><th scope="col">Score</th>
             <th scope="col">Location</th><th scope="col">Team</th><th scope="col">Decision</th>
-            <th scope="col">Evidence</th><th scope="col">Nearest facility</th>
+            <th scope="col">Supplies</th><th scope="col">Evidence</th><th scope="col">Nearest facility</th>
           </tr></thead>
           <tbody id="plan"></tbody>
+        </table>
+      </div>
+    </section>
+    <section aria-labelledby="records-heading">
+      <h2 id="records-heading">Detection records (first 100)</h2>
+      <div class="scroll" tabindex="0" role="region" aria-labelledby="records-heading">
+        <table>
+          <thead><tr>
+            <th scope="col">Class</th><th scope="col">Time (s)</th>
+            <th scope="col">Bounding box (x1, y1, x2, y2)</th>
+            <th scope="col">Latitude</th><th scope="col">Longitude</th>
+            <th scope="col">Confidence</th>
+          </tr></thead>
+          <tbody id="records"></tbody>
         </table>
       </div>
     </section>

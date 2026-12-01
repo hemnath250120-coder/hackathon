@@ -3,6 +3,21 @@
 from app.services.geo import distance_m
 from app.services.routing import build_graph, shortest_route
 
+SUPPLIES = {
+    "boat": ["life jackets", "rescue ropes", "first aid kits", "drinking water"],
+    "ground": ["first aid kits", "drinking water", "food packets", "stretcher"],
+    "drone": ["spare batteries", "thermal camera if available"],
+}
+
+
+def recommend_supplies(zone: dict) -> list[str]:
+    """List equipment and supplies for a zone, scaled by the people detected."""
+    need = required_unit(zone)
+    items = list(SUPPLIES[need])
+    if zone["people"]:
+        items.append(f"capacity for at least {zone['people']} detected people")
+    return items
+
 
 def required_unit(zone: dict) -> str:
     """Choose the type of team a zone needs."""
@@ -42,6 +57,12 @@ def plan(zones: list[dict], resources: list[dict], roads: list[dict]) -> list[di
             name, path = "Unassigned", []
             decision = f"No available or reachable {need} unit. Request support."
         assignments.append(
-            {"rank": zone["rank"], "team": name, "decision": decision, "route": path}
+            {
+                "rank": zone["rank"],
+                "team": name,
+                "decision": decision,
+                "route": path,
+                "supplies": recommend_supplies(zone),
+            }
         )
     return assignments

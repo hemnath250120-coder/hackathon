@@ -22,8 +22,16 @@ No language model is used.
     pytest --cov=app --cov=edge
     ruff check .
 
+## Tests
+
+24+ unit and API tests cover georeferencing, routing with blocked roads, resource
+limits, input validation, security headers and video helpers. They run in GitHub
+Actions (`.github/workflows/tests.yml`).
+
 ## Deploy
 
+    # Live demo: https://hackathon-sl2n.onrender.com (Docker on Render)
+    # Cloud Run alternative:
     gcloud run deploy disaster-response --source . --region asia-south1 --allow-unauthenticated
 
 ## Requirement status
@@ -36,7 +44,7 @@ No language model is used.
 | Georeferencing | Done under stated assumptions | `app/services/geo.py` |
 | Road access and routes | Partial: blocked roads are input data | `app/services/routing.py` |
 | Specialised agents | Done (rule-based) | `app/agents/` |
-| Explainable resource recommendations | Done | `app/agents/planning.py` |
+| Explainable team, equipment and supply recommendations | Done (rule-based) | `app/agents/planning.py` |
 | Annotated video | Implemented, not verified on real footage | `edge/pipeline.py` |
 | Map, CSV and GeoJSON | Done | `app/static/`, `app/services/export.py` |
 | Edge optimisation on embedded GPU | Not done | |
