@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agentic AI Disaster Assessment &amp; Emergency Response</title>
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin="anonymous"
+  />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div>
+        <h1>Agentic AI Disaster Assessment &amp; Emergency Response</h1>
+        <p class="subtitle">
+          Multisource UAV, road-network, satellite-change, and population triage prototype
+        </p>
+      </div>
+      <div class="badge-group" aria-label="System status indicators">
+        <span class="badge badge-warn">SIMULATED CONTEXT ACTIVE</span>
+        <span class="badge badge-neutral">10 m Georef Target: UNVERIFIED</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <section class="card controls-card" aria-labelledby="controls-heading">
+      <h2 id="controls-heading">Data Input &amp; Exports</h2>
+      <div class="controls-grid">
+        <div class="control-block">
+          <button id="btn-load-sample" type="button" class="btn btn-primary">
+            Load SIMULATED Sample Scenario
+          </button>
+          <p class="help-text">
+            Uses <code>sample/detections_sim.csv</code> plus simulated roads, facilities, resources,
+            population, and satellite change layers.
+          </p>
+        </div>
+
+        <form id="upload-form" class="control-block" novalidate>
+          <label for="csv-upload" class="input-label">
+            Upload Georeferenced Detections CSV (max 2 MB, 10,000 rows)
+          </label>
+          <div class="upload-row">
+            <input
+              id="csv-upload"
+              name="file"
+              type="file"
+              accept=".csv,text/csv"
+              aria-describedby="csv-help"
+            />
+            <button type="submit" class="btn btn-secondary">Analyze CSV</button>
+          </div>
+          <p id="csv-help" class="help-text">
+            Required columns: <code>track_id, class, lat, lon</code>. Optional:
+            <code>water, conf, time_s</code>. Context layers remain SIMULATED.
+          </p>
+        </form>
+
+        <div class="control-block export-block">
+          <span class="input-label">Download Results</span>
+          <div class="export-row">
+            <button id="btn-download-csv" type="button" class="btn btn-outline">
+              Download Deployment CSV
+            </button>
+            <button id="btn-download-geojson" type="button" class="btn btn-outline">
+              Download GeoJSON
+            </button>
+          </div>
+          <p class="help-text">Exports reflect the currently displayed scenario.</p>
+        </div>
+      </div>
+
+      <div id="status-banner" class="status-banner" role="status" aria-live="polite">
+        Ready. Loading simulated scenario...
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="summary-heading">
+      <h2 id="summary-heading">Operational Summary</h2>
+      <div id="sitrep-box" class="sitrep-box"></div>
+      <dl class="metrics-grid" id="metrics-grid">
+        <div class="metric-item"><dt>Data Source</dt><dd id="m-source">—</dd></div>
+        <div class="metric-item"><dt>Unique Objects</dt><dd id="m-objects">0</dd></div>
+        <div class="metric-item"><dt>People Detected</dt><dd id="m-people">0</dd></div>
+        <div class="metric-item"><dt>Priority Zones</dt><dd id="m-zones">0</dd></div>
+        <div class="metric-item"><dt>Assigned Teams</dt><dd id="m-assigned">0</dd></div>
+        <div class="metric-item"><dt>Blocked Roads</dt><dd id="m-blocked">0</dd></div>
+      </dl>
+    </section>
+
+    <section class="card" aria-labelledby="map-heading">
+      <div class="section-head">
+        <h2 id="map-heading">Tactical Map</h2>
+        <div class="legend" aria-label="Map legend">
+          <span class="legend-item"><span class="swatch sw-zone"></span>Priority Zone</span>
+          <span class="swatch-sep">|</span>
+          <span class="legend-item"><span class="swatch sw-det"></span>Detection</span>
+          <span class="swatch-sep">|</span>
+          <span class="legend-item"><span class="swatch sw-route"></span>Dispatch Route</span>
+          <span class="swatch-sep">|</span>
+          <span class="legend-item"><span class="swatch sw-open"></span>Open Road</span>
+          <span class="swatch-sep">|</span>
+          <span class="legend-item"><span class="swatch sw-blocked"></span>Blocked Road</span>
+          <span class="swatch-sep">|</span>
+          <span class="legend-item"><span class="swatch sw-fac"></span>Facility / Resource</span>
+        </div>
+      </div>
+      <div
+        id="map"
+        class="map-container"
+        role="region"
+        aria-label="Disaster assessment interactive map. Full text equivalents are provided in the tables below."
+        tabindex="0"
+      ></div>
+    </section>
+
+    <section class="card" aria-labelledby="agents-heading">
+      <h2 id="agents-heading">5-Agent Orchestrator Reasoning Log</h2>
+      <ol id="agent-log-list" class="agent-log-list"></ol>
+    </section>
+
+    <section class="card" aria-labelledby="priority-heading">
+      <h2 id="priority-heading">Priority Zones &amp; Resource Deployment (Map Text Equivalent)</h2>
+      <div class="table-wrap">
+        <table>
+          <caption>Ranked priority zones, recommended actions, assigned teams, and explainable evidence</caption>
+          <thead>
+            <tr>
+              <th scope="col">Rank</th>
+              <th scope="col">Zone</th>
+              <th scope="col">Score</th>
+              <th scope="col">Action</th>
+              <th scope="col">Assigned Team</th>
+              <th scope="col">Evidence</th>
+              <th scope="col">Decision</th>
+            </tr>
+          </thead>
+          <tbody id="deployment-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="two-col">
+      <div class="card" aria-labelledby="roads-heading">
+        <h2 id="roads-heading">Road Network Status (SIMULATED)</h2>
+        <div class="table-wrap">
+          <table>
+            <caption>Road segments showing open and blocked routes</caption>
+            <thead>
+              <tr>
+                <th scope="col">Segment</th>
+                <th scope="col">Start (Lat, Lon)</th>
+                <th scope="col">End (Lat, Lon)</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody id="roads-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" aria-labelledby="assets-heading">
+        <h2 id="assets-heading">Facilities &amp; Resources (SIMULATED)</h2>
+        <div class="table-wrap">
+          <table>
+            <caption>Critical facilities and emergency response units</caption>
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Kind</th>
+                <th scope="col">Units</th>
+                <th scope="col">Location (Lat, Lon)</th>
+              </tr>
+            </thead>
+            <tbody id="assets-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="detections-heading">
+      <h2 id="detections-heading">Georeferenced Detections</h2>
+      <div class="table-wrap">
+        <table>
+          <caption>Deduplicated tracked objects with georeferenced coordinates</caption>
+          <thead>
+            <tr>
+              <th scope="col">Track ID</th>
+              <th scope="col">Class</th>
+              <th scope="col">Lat</th>
+              <th scope="col">Lon</th>
+              <th scope="col">Water Heuristic</th>
+              <th scope="col">Confidence</th>
+              <th scope="col">Source</th>
+            </tr>
+          </thead>
+          <tbody id="detections-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <h2>Known Limitations &amp; Honesty Notice</h2>
+      <ul>
+        <li>Sample roads, resources, facilities, population, and satellite changes are <strong>SIMULATED</strong>.</li>
+        <li>Georeferencing assumes flat ground, zero roll, and no lens distortion. The 10 m target is <strong>UNVERIFIED</strong> without real UAV ground-truth checkpoints.</li>
+        <li>Default COCO weights lack a building class; water detection (HSV threshold) and satellite change detection (pixel differencing) are heuristics.</li>
+      </ul>
+    </div>
+  </footer>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin="anonymous"
+  ></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

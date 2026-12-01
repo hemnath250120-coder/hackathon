@@ -1,0 +1,4 @@
+name,type,lat,lon,units
+SIM Boat Team A,boat,13.0840,80.2700,1
+SIM Ground Team B,ground,13.0820,80.2700,1
+SIM Drone C,drone,13.0825,80.2715,2

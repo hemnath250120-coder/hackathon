@@ -1,0 +1,18 @@
+:root { --ink: #14202b; --paper: #fff; --accent: #0b4f8a; --warn: #fff3cd; }
+body { margin: 0 auto; max-width: 70rem; padding: 1rem; font: 1rem/1.5 system-ui, sans-serif;
+  color: var(--ink); background: var(--paper); }
+.skip { position: absolute; left: -999rem; }
+.skip:focus { position: static; }
+.notice { background: var(--warn); border-left: 0.4rem solid #8a5a00; padding: 0.75rem; }
+button { font: inherit; padding: 0.6rem 1rem; margin: 0.25rem 0; border: 0; border-radius: 0.3rem;
+  color: #fff; background: var(--accent); cursor: pointer; }
+button:disabled { background: #5c6670; cursor: not-allowed; }
+:focus-visible { outline: 3px solid #b35c00; outline-offset: 2px; }
+label { display: block; font-weight: 600; margin-top: 1rem; }
+#map { height: 24rem; border: 1px solid #5c6670; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 55rem; }
+th, td { border: 1px solid #5c6670; padding: 0.4rem; text-align: left; vertical-align: top; }
+th { background: #e8eef4; }
+.zone-label { background: var(--ink); color: #fff; border-radius: 50%; text-align: center;
+  font-weight: 700; line-height: 26px; }
